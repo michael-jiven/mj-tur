@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>MJ TUR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main id="halaman"></main>
+
+    <footer>© 2026/2027 MJ TUR</footer>
+
+    <script>
+        // ============================================================
+        // 1. DATA POSTER
+        // ============================================================
+
+        // Season VANGUARD yang sedang dibuka/berjalan.
+        // Poster season ini tampil di beranda dengan efek neon.
+        const SEASON_VANGUARD_AKTIF = 1;
+
+        // Poster VANGUARD (dipakai di halaman Sejarah dan di beranda).
+        // Cara menambah poster: unggah gambar ke folder img/vanguard/,
+        // lalu tambahkan atau aktifkan baris season yang sesuai.
+        // Season yang belum punya baris tampil sebagai "Segera diumumkan".
+        const POSTER_VANGUARD_SEJARAH = {
+            1: 'img/vanguard/s1.jpg',
+            2: 'img/vanguard/s2.jpg',
+            3: 'img/vanguard/s3.jpg',
+            4: 'img/vanguard/s4.jpg',
+            5: 'img/vanguard/s5.jpg',
+            6: 'img/vanguard/s6.jpg',
+            7: 'img/vanguard/s7.jpg',
+            8: 'img/vanguard/s8.jpg',
+            9: 'img/vanguard/s9.jpg',
+            10: 'img/vanguard/s10.jpg'
+        };
+
+        // Poster arsip MJ TUR lama (Season 1 sampai 15).
+        // Season 2 dan 12 tidak punya poster, jadi tampil "Poster tidak tersedia".
+        const POSTER_ARSIP_SEJARAH = {
+            1: 'img/arsip/s1.jpg',
+            3: 'img/arsip/s3.jpg',
+            4: 'img/arsip/s4.jpg',
+            5: 'img/arsip/s5.jpg',
+            6: 'img/arsip/s6.jpg',
+            7: 'img/arsip/s7.jpg',
+            8: 'img/arsip/s8.jpg',
+            9: 'img/arsip/s9.jpg',
+            10: 'img/arsip/s10.jpg',
+            11: 'img/arsip/s11.jpg',
+            13: 'img/arsip/s13.jpg',
+            14: 'img/arsip/s14.jpg',
+            15: 'img/arsip/s15.jpg'
+        };
+
+
+        // ============================================================
+        // 2. DATA JADWAL, TIM, DAN PENDAFTARAN
+        // ============================================================
+
+        // Jadwal turnamen mingguan (setiap Sabtu pukul 20.00 WIB).
+        const JADWAL_VANGUARD = [
+            {
+                nama: 'VANGUARD Season 1',
+                tanggal: 'Sabtu, 26 Des 2026',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 2',
+                tanggal: 'Sabtu, 2 Jan 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 3',
+                tanggal: 'Sabtu, 9 Jan 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 4',
+                tanggal: 'Sabtu, 16 Jan 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 5',
+                tanggal: 'Sabtu, 23 Jan 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 6',
+                tanggal: 'Sabtu, 30 Jan 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 7',
+                tanggal: 'Sabtu, 6 Feb 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 8',
+                tanggal: 'Sabtu, 13 Feb 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 9',
+                tanggal: 'Sabtu, 20 Feb 2027',
+                jam: '20.00'
+            },
+            {
+                nama: 'VANGUARD Season 10',
+                tanggal: 'Sabtu, 27 Feb 2027',
+                jam: '20.00'
+            }
+        ];
+
+        // Daftar tim yang sudah mendaftar (tampil di halaman List Tim).
+        // status: 'lunas' tampil ✅, 'booking' tampil ⏳
+        // Contoh:
+        // {
+        //     nama: 'MJ ALPHA',
+        //     noKapten1: '+6281234567890',
+        //     noKapten2: '+6281298765432',
+        //     status: 'lunas'
+        // }
+        const DAFTAR_TIM = [];
+
+        // Turnamen yang pendaftarannya dibuka (dipakai halaman Tur Saat Ini).
+        const DAFTAR_TUR_SAAT_INI = [
+            {
+                nama: 'MJ TUR S16',
+                game: 'Mobile Legend',
+                keterangan: 'Pendaftaran dibuka',
+                dibuka: true
+            }
+        ];
+
+        // Nomor WhatsApp panitia (format internasional tanpa tanda +).
+        const NOMOR_WA_PANITIA = '6288286173799';
+
+        const PESAN_WA_SOLO = [
+            '*Untuk pembayaran, ketik QRIS*',
+            '',
+            'NICKNAME ML : ',
+            'NO WA ANDA : ',
+            'ROLE ANDA (Maks. 2) : ',
+            '',
+            '',
+            'ATURAN FORMAT : ',
+            '1. Ketik "QRIS" untuk pembayaran.',
+            '3. Data pemain, wajib nickname ML (jangan ID). ',
+            '5. Langsung masuk grup ketika sudah membayar (telat masuk grup adalah konsekuensi anda sendiri). untuk yang solo'
+        ].join('\n');
+
+        const PESAN_WA_TIM = [
+            '*Untuk pembayaran, ketik QRIS*',
+            '',
+            'NAMA TIM : ',
+            'NO KAPTEN 1 : wa.me/+62',
+            'NO KAPTEN 2 : wa.me/+62',
+            'PLAYER 1 : ',
+            'PLAYER 2 : ',
+            'PLAYER 3 : ',
+            'PLAYER 4 : ',
+            'PLAYER 5 : ',
+            '',
+            'CADANGAN 1 : ',
+            'CADANGAN 2 : ',
+            '',
+            '',
+            'ATURAN FORMAT : ',
+            '1. Ketik "QRIS" untuk pembayaran.',
+            '2. Nomor kapten 1 dan 2 wajib diisi. ',
+            '3. Data pemain, wajib nickname ML (jangan ID), salin di game! ',
+            '4. Cadangan opsional, bisa daftar tanpa cadangan',
+            '5. Langsung masuk grup ketika sudah membayar (telat masuk grup adalah konsekuensi anda sendiri).'
+        ].join('\n');
+
+
+        // ============================================================
+        // 3. PENGATURAN HALAMAN DAN MENU
+        // ============================================================
+
+        // Tombol navigasi antar halaman Mobile Legend.
+        // kunci = nama halaman di URL (#jadwal, #listtim, dst).
+        const MENU_NAVIGASI_ANTAR_HALAMAN = [
+            { halaman: 'jadwal', kelasIkon: 'ljadwal', judul: 'Jadwal' },
+            { halaman: 'listtim', kelasIkon: 'llisttim', judul: 'List Tim' },
+            { halaman: 'bagan', kelasIkon: 'lbagan', judul: 'Bagan Turnamen' },
+            { halaman: 'daftar', kelasIkon: 'ldaftar', judul: 'Daftar' }
+        ];
+
+        const elemenHalaman = document.getElementById('halaman');
+
+        // Jumlah tim yang dipilih di halaman Bagan Turnamen.
+        let jumlahTimBagan = 24;
+
+
+        // ============================================================
+        // 4. FUNGSI BANTU
+        // ============================================================
+
+        function amankanTeks(teks) {
+            return String(teks).replace(/[&<>"]/g, function (karakter) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;'
+                }[karakter];
+            });
+        }
+
+        function buatLinkWhatsapp(pesan) {
+            return 'https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + encodeURIComponent(pesan);
+        }
+
+        // Tombol navigasi ke halaman lain di dalam website.
+        function buatTombolNavigasi(halamanTujuan, kelasIkon, judul, kelasTambahan = '') {
+            return `
+                <a class="card ${kelasTambahan}" href="#${halamanTujuan}">
+                    <div class="ic">
+                        <span class="lg ${kelasIkon}"></span>
+                    </div>
+                    <div>
+                        <h3>${judul}</h3>
+                    </div>
+                </a>
+            `;
+        }
+
+        // Tombol navigasi ke link luar (TikTok, WhatsApp, dll), terbuka di tab baru.
+        function buatTombolLinkLuar(urlTujuan, kelasIkon, judul) {
+            return `
+                <a class="card ex" href="${urlTujuan}" target="_blank" rel="noopener">
+                    <div class="ic">
+                        <span class="lg ${kelasIkon}"></span>
+                    </div>
+                    <div>
+                        <h3>${judul}</h3>
+                    </div>
+                </a>
+            `;
+        }
+
+        function buatTombolBeranda() {
+            return `
+                <div class="home-nav">
+                    ${buatTombolNavigasi('home', 'lberanda', 'Beranda')}
+                </div>
+            `;
+        }
+
+        // Tombol navigasi ke halaman lain (tanpa halaman yang sedang dibuka).
+        function buatNavigasiAntarHalaman(halamanAktif) {
+            const adaDiMenu = MENU_NAVIGASI_ANTAR_HALAMAN.some(function (menu) {
+                return menu.halaman === halamanAktif;
+            });
+
+            if (!adaDiMenu) {
+                return '';
+            }
+
+            const tombol = MENU_NAVIGASI_ANTAR_HALAMAN
+                .filter(function (menu) {
+                    return menu.halaman !== halamanAktif;
+                })
+                .map(function (menu) {
+                    return buatTombolNavigasi(menu.halaman, menu.kelasIkon, menu.judul);
+                })
+                .join('');
+
+            return `
+                <div class="home-nav">
+                    ${tombol}
+                </div>
+            `;
+        }
+
+        // Buka poster dalam ukuran besar. Ketuk lagi untuk menutup.
+        function perbesarPoster(alamatGambar) {
+            const lapisan = document.createElement('div');
+            lapisan.className = 'zm';
+            lapisan.innerHTML = '<img src="' + alamatGambar + '" alt="">';
+            lapisan.onclick = function () {
+                lapisan.remove();
+            };
+            document.body.appendChild(lapisan);
+        }
+
+        // Satu poster dengan label di bawahnya.
+        function buatKartuPoster(alamatGambar, teksAlternatif, label) {
+            return `
+                <div class="pw">
+                    <img class="pi" src="${alamatGambar}" alt="${teksAlternatif}" loading="lazy" onclick="perbesarPoster(this.src)">
+                    <div class="pl">${label}</div>
+                </div>
+            `;
+        }
+
+
+        // ============================================================
+        // 5. HALAMAN (nama kunci = alamat di URL, misalnya #jadwal)
+        // ============================================================
+
+        function buatPosterBeranda() {
+            const posterAktif = POSTER_VANGUARD_SEJARAH[SEASON_VANGUARD_AKTIF];
+            let isiPoster = '';
+
+            if (posterAktif) {
+                isiPoster = `
+                    <img src="${posterAktif}" alt="VANGUARD Season ${SEASON_VANGUARD_AKTIF}" onclick="perbesarPoster(this.src)">
+                `;
+            } else {
+                isiPoster = `
+                    <div class="nph">
+                        VANGUARD
+                        <span>Season ${SEASON_VANGUARD_AKTIF}</span>
+                        <small>Poster segera diumumkan</small>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="ps">
+                    <div class="neon">
+                        ${isiPoster}
+                    </div>
+                    ${buatTombolNavigasi('daftar', 'ldaftar', 'Daftar', 'sm')}
+                </div>
+            `;
+        }
+
+        function halamanBeranda() {
+            return `
+                <div class="bn"></div>
+
+                <h3>Skill Berkelas, Juara Paling Atas!</h3>
+                <div class="hero">
+                    <h5>Website Ini Hanya Sarana Turnamen MJ TUR</h5>
+                    <p>Seluruh transaksi hanya melalui Kontak Resmi MJ TUR</p>
+                </div>
+
+                ${buatPosterBeranda()}
+
+                <div class="stok">
+                    <div class="gt">Game :</div>
+                    <div class="pilih-game">
+                        <a class="tombol-game" href="#ml">
+                            <span class="lg lml"></span><b>ML</b>
+                        </a>
+                        <a class="tombol-game off" href="#home" aria-disabled="true">
+                            <span class="lg lff"></span><b>FF</b>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    ${buatTombolNavigasi('sejarah', 'lsejarah', 'Sejarah')}
+                    ${buatTombolLinkLuar('https://www.tiktok.com/@mj_tourmlbb?lang=en', 'ltiktok', 'TikTok')}
+                    ${buatTombolLinkLuar('https://chat.whatsapp.com/LjLqmxDLIqnIwtVTrFGXXJ', 'lwa', 'Grup WA')}
+                    ${buatTombolLinkLuar('https://whatsapp.com/channel/0029Vb9YLAF5a23wFsLFQU26', 'lwa', 'Saluran WA')}
+                    ${buatTombolLinkLuar('https://mj-jb.my.id', 'lmjjb', 'Bungkus Akun')}
+                </div>
+            `;
+        }
+
+        function halamanMobileLegend() {
+            return `
+                <span class="lg big lml"></span>
+                <h2>Mobile Legend</h2>
+
+                <div class="grid">
+                    ${buatTombolNavigasi('daftar', 'ldaftar', 'Daftar', 'nb')}
+                    ${buatTombolNavigasi('jadwal', 'ljadwal', 'Jadwal')}
+                    ${buatTombolNavigasi('listtim', 'llisttim', 'List Tim')}
+                    ${buatTombolNavigasi('bagan', 'lbagan', 'Bagan Turnamen')}
+                </div>
+            `;
+        }
+
+        function halamanDaftar() {
+            return `
+                <span class="lg big lml"></span>
+                <h2>Daftar Mobile Legend</h2>
+
+                <div class="row">
+                    <a class="card" href="${buatLinkWhatsapp(PESAN_WA_TIM)}" target="_blank" rel="noopener">
+                        <div class="ic">
+                            <span class="lg ltim"></span>
+                        </div>
+                        <h3>Tim</h3>
+                    </a>
+                    <a class="card" href="${buatLinkWhatsapp(PESAN_WA_SOLO)}" target="_blank" rel="noopener">
+                        <div class="ic">
+                            <span class="lg lsolo"></span>
+                        </div>
+                        <h3>Solo</h3>
+                    </a>
+                </div>
+            `;
+        }
+
+        function halamanTurSaatIni() {
+            const tombolTurnamen = DAFTAR_TUR_SAAT_INI
+                .filter(function (turnamen) {
+                    return turnamen.dibuka;
+                })
+                .map(function (turnamen) {
+                    return buatTombolNavigasi('ml', 'lml', turnamen.nama);
+                })
+                .join('');
+
+            return `
+                <h2>Tur Saat Ini</h2>
+
+                <div class="grid">
+                    ${tombolTurnamen}
+                </div>
+
+                <div style="height: 12px"></div>
+
+                <a class="btn" style="display: block; text-align: center; text-decoration: none" href="#daftar">Daftar Sekarang</a>
+            `;
+        }
+
+        function halamanJadwal() {
+            const barisJadwal = JADWAL_VANGUARD.map(function (jadwal) {
+                return `
+                    <div class="li">
+                        <div>
+                            <b>${jadwal.nama}</b><br>
+                            <span class="tgl">${jadwal.tanggal}</span>
+                        </div>
+                        <b>${jadwal.jam} WIB</b>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <h2>Jadwal</h2>
+                ${barisJadwal}
+            `;
+        }
+
+        function halamanListTim() {
+            const barisTim = DAFTAR_TIM.map(function (tim, indeks) {
+                const nomorKapten = [tim.noKapten1, tim.noKapten2]
+                    .filter(Boolean)
+                    .map(amankanTeks)
+                    .join(', ');
+                const teksNomor = nomorKapten ? ', ' + nomorKapten : '';
+                const emojiStatus = tim.status === 'lunas' ? '✅' : '⏳';
+
+                return `
+                    <div class="tm">
+                        <div class="tmi"><b>${indeks + 1}. ${amankanTeks(tim.nama)}</b>${teksNomor}</div>
+                        <div class="st">${emojiStatus}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const isiDaftar = barisTim || '<div class="empty">Belum ada tim terdaftar</div>';
+
+            return `
+                <h2>List Tim</h2>
+                <div class="lgd">✅ Sudah membayar &nbsp;&nbsp; ⏳ Booking</div>
+                ${isiDaftar}
+            `;
+        }
+
+        function halamanBagan() {
+            return `
+                <h2>Bagan Turnamen</h2>
+
+                <div class="ctl">
+                    <label>Jumlah tim: <output id="label-jumlah-tim">${jumlahTimBagan}</output></label>
+                    <input type="range" id="slider-jumlah-tim" min="5" max="50" value="${jumlahTimBagan}">
+                </div>
+
+                <div class="keterangan-bagan" id="keterangan-bagan"></div>
+
+                <div class="scroll">
+                    <div class="br" id="wadah-bagan"></div>
+                </div>
+            `;
+        }
+
+        function halamanSejarah() {
+            let kartuArsip = '';
+            for (let season = 1; season <= 15; season++) {
+                const poster = POSTER_ARSIP_SEJARAH[season];
+
+                if (poster) {
+                    kartuArsip += buatKartuPoster(poster, 'Season ' + season, 'Season ' + season);
+                } else {
+                    kartuArsip += `
+                        <div class="pw">
+                            <div class="p miss">Poster tidak tersedia</div>
+                            <div class="pl">Season ${season}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            let kartuVanguard = '';
+            for (let season = 1; season <= 10; season++) {
+                const poster = POSTER_VANGUARD_SEJARAH[season];
+
+                if (poster) {
+                    kartuVanguard += buatKartuPoster(poster, 'VANGUARD Season ' + season, 'VANGUARD Season ' + season);
+                } else {
+                    kartuVanguard += `
+                        <div class="pw">
+                            <div class="p next">
+                                VANGUARD
+                                <span>Season ${season}</span>
+                                <small>Segera diumumkan</small>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <h2>Sejarah</h2>
+
+                <div class="posters">
+                    ${kartuArsip}
+                </div>
+
+                <div class="sec">Akan Datang</div>
+
+                <div class="posters">
+                    ${kartuVanguard}
+                </div>
+            `;
+        }
+
+        const HALAMAN = {
+            home: halamanBeranda,
+            ml: halamanMobileLegend,
+            daftar: halamanDaftar,
+            tur: halamanTurSaatIni,
+            jadwal: halamanJadwal,
+            listtim: halamanListTim,
+            bagan: halamanBagan,
+            sejarah: halamanSejarah
+        };
+
+
+        // ============================================================
+        // 6. BAGAN TURNAMEN
+        // ============================================================
+
+        function buatNamaBabak(indeksBabak, totalBabak) {
+            const sisaBabak = totalBabak - 1 - indeksBabak;
+
+            if (sisaBabak === 0) {
+                return 'Final';
+            }
+            if (sisaBabak === 1) {
+                return 'Semifinal';
+            }
+            if (sisaBabak === 2) {
+                return 'Perempat Final';
+            }
+            return 'Babak ' + (indeksBabak + 1);
+        }
+
+        function ambilNamaTim(nomorTim) {
+            const tim = DAFTAR_TIM[nomorTim - 1];
+            return tim ? amankanTeks(tim.nama) : 'Tim ' + nomorTim;
+        }
+
+        // Aturan bagan: semua tim wajib bermain (tanpa BYE).
+        // Babak 1 dibagi ke dalam grup (2 sampai 4 tim), 1 tim lolos per grup.
+        // Jumlah grup selalu pangkat dua, jadi babak berikutnya 1 lawan 1.
+        function gambarBagan() {
+            const jumlahTim = jumlahTimBagan;
+
+            let jumlahGrup = 1;
+            while (jumlahGrup * 4 <= jumlahTim) {
+                jumlahGrup *= 2;
+            }
+
+            const ukuranGrupDasar = Math.floor(jumlahTim / jumlahGrup);
+            const sisaTim = jumlahTim - ukuranGrupDasar * jumlahGrup;
+            const ukuranGrupTerbesar = ukuranGrupDasar + (sisaTim ? 1 : 0);
+            const tinggiSlot = Math.max(70, ukuranGrupTerbesar * 31 + 12);
+            const tinggiKolom = jumlahGrup * tinggiSlot;
+
+            // Jumlah pertandingan di tiap babak: jumlahGrup, jumlahGrup / 2, ..., 1
+            const pertandinganPerBabak = [];
+            for (let jumlah = jumlahGrup; jumlah >= 1; jumlah /= 2) {
+                pertandinganPerBabak.push(jumlah);
+            }
+            const totalBabak = pertandinganPerBabak.length;
+
+            let htmlBagan = '';
+
+            for (let babak = 0; babak < totalBabak; babak++) {
+                const jumlahPertandingan = pertandinganPerBabak[babak];
+                let nomorTim = 1;
+                let htmlPertandingan = '';
+
+                for (let urutan = 0; urutan < jumlahPertandingan; urutan++) {
+                    let jumlahBaris = 2;
+
+                    if (babak === 0) {
+                        const termasukGrupBesar = urutan >= jumlahGrup - sisaTim;
+                        jumlahBaris = ukuranGrupDasar + (termasukGrupBesar ? 1 : 0);
+                    }
+
+                    let htmlBaris = '';
+                    for (let baris = 0; baris < jumlahBaris; baris++) {
+                        if (babak === 0) {
+                            htmlBaris += '<div>' + ambilNamaTim(nomorTim) + '</div>';
+                            nomorTim++;
+                        } else {
+                            htmlBaris += '<div><span class="tbd">Pemenang</span></div>';
+                        }
+                    }
+
+                    htmlPertandingan += `
+                        <div class="sl">
+                            <div class="m">${htmlBaris}</div>
+                        </div>
+                    `;
+                }
+
+                htmlBagan += `
+                    <div class="col">
+                        <h4>${buatNamaBabak(babak, totalBabak)}</h4>
+                        <div class="cb" style="height: ${tinggiKolom}px">
+                            ${htmlPertandingan}
+                        </div>
+                    </div>
+                `;
+            }
+
+            htmlBagan += `
+                <div class="col">
+                    <h4>Juara</h4>
+                    <div class="cb" style="height: ${tinggiKolom}px">
+                        <div class="sl">
+                            <div class="m">
+                                <div>🏆 TBD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Keterangan pembagian grup di atas bagan.
+            const grupKecil = jumlahGrup - sisaTim;
+            const grupBesar = sisaTim;
+            let keterangan = 'Semua tim wajib bermain. ';
+
+            if (ukuranGrupDasar === 2 && !sisaTim) {
+                keterangan += 'Babak 1: ' + jumlahGrup + ' pertandingan 2 tim.';
+            } else {
+                const teksGrupKecil = grupKecil ? grupKecil + ' grup ' + ukuranGrupDasar + ' tim' : '';
+                const teksPenghubung = grupKecil && grupBesar ? ' + ' : '';
+                const teksGrupBesar = grupBesar ? grupBesar + ' grup ' + (ukuranGrupDasar + 1) + ' tim' : '';
+                keterangan += 'Babak 1: ' + teksGrupKecil + teksPenghubung + teksGrupBesar + ', 1 tim lolos per grup.';
+            }
+            keterangan += ' Babak berikutnya 1 lawan 1, final selalu 2 tim.';
+
+            document.getElementById('keterangan-bagan').textContent = keterangan;
+
+            const wadahBagan = document.getElementById('wadah-bagan');
+            wadahBagan.innerHTML = htmlBagan;
+            gambarGarisBagan(wadahBagan);
+        }
+
+        // Garis penghubung antar kotak pertandingan (satu jalur SVG dengan sudut membulat).
+        function gambarGarisBagan(wadahBagan) {
+            const semuaKolom = wadahBagan.querySelectorAll('.col');
+            const posisiWadah = wadahBagan.getBoundingClientRect();
+            const namespaceSvg = 'http://www.w3.org/2000/svg';
+            let dataJalur = '';
+
+            function ambilTitikKotak(kotak) {
+                const posisi = kotak.getBoundingClientRect();
+                return {
+                    kiri: posisi.left - posisiWadah.left,
+                    kanan: posisi.right - posisiWadah.left,
+                    tengahY: posisi.top - posisiWadah.top + posisi.height / 2
+                };
+            }
+
+            for (let k = 0; k < semuaKolom.length - 1; k++) {
+                const kotakBabakIni = semuaKolom[k].querySelectorAll('.m');
+                const kotakBabakBerikutnya = semuaKolom[k + 1].querySelectorAll('.m');
+
+                for (let i = 0; i < kotakBabakIni.length; i++) {
+                    const asal = ambilTitikKotak(kotakBabakIni[i]);
+                    const indeksTujuan = Math.min(i >> 1, kotakBabakBerikutnya.length - 1);
+                    const tujuan = ambilTitikKotak(kotakBabakBerikutnya[indeksTujuan]);
+
+                    const xAwal = asal.kanan - 1;
+                    const xAkhir = tujuan.kiri + 1;
+                    const xTengah = (xAwal + xAkhir) / 2;
+                    const selisihY = tujuan.tengahY - asal.tengahY;
+
+                    if (Math.abs(selisihY) < 1) {
+                        dataJalur += 'M' + xAwal + ' ' + asal.tengahY + 'H' + xAkhir;
+                    } else {
+                        const arah = selisihY > 0 ? 1 : -1;
+                        const radius = Math.min(12, Math.abs(selisihY) / 2, (xAkhir - xAwal) / 2);
+
+                        dataJalur += 'M' + xAwal + ' ' + asal.tengahY;
+                        dataJalur += 'H' + (xTengah - radius);
+                        dataJalur += 'Q' + xTengah + ' ' + asal.tengahY + ' ' + xTengah + ' ' + (asal.tengahY + arah * radius);
+                        dataJalur += 'V' + (tujuan.tengahY - arah * radius);
+                        dataJalur += 'Q' + xTengah + ' ' + tujuan.tengahY + ' ' + (xTengah + radius) + ' ' + tujuan.tengahY;
+                        dataJalur += 'H' + xAkhir;
+                    }
+                }
+            }
+
+            const svg = document.createElementNS(namespaceSvg, 'svg');
+            svg.setAttribute('width', posisiWadah.width);
+            svg.setAttribute('height', posisiWadah.height);
+
+            const jalur = document.createElementNS(namespaceSvg, 'path');
+            jalur.setAttribute('d', dataJalur);
+            jalur.setAttribute('fill', 'none');
+            jalur.setAttribute('stroke', 'aliceblue');
+            jalur.setAttribute('stroke-width', '2.5');
+            jalur.setAttribute('stroke-linecap', 'round');
+            jalur.setAttribute('stroke-linejoin', 'round');
+
+            svg.appendChild(jalur);
+            wadahBagan.appendChild(svg);
+        }
+
+        function siapkanHalamanBagan() {
+            gambarBagan();
+
+            const slider = document.getElementById('slider-jumlah-tim');
+            slider.oninput = function () {
+                jumlahTimBagan = Number(slider.value);
+                document.getElementById('label-jumlah-tim').textContent = jumlahTimBagan;
+                gambarBagan();
+            };
+        }
+
+
+        // ============================================================
+        // 7. PERPINDAHAN HALAMAN
+        // ============================================================
+
+        function tampilkanHalaman() {
+            let namaHalaman = (location.hash || '#home').slice(1);
+
+            if (!HALAMAN[namaHalaman]) {
+                namaHalaman = 'home';
+            }
+
+            const tombolBeranda = namaHalaman === 'home' ? '' : buatTombolBeranda();
+
+            elemenHalaman.innerHTML =
+                HALAMAN[namaHalaman]() +
+                buatNavigasiAntarHalaman(namaHalaman) +
+                tombolBeranda;
+
+            window.scrollTo(0, 0);
+
+            if (namaHalaman === 'bagan') {
+                siapkanHalamanBagan();
+            }
+        }
+
+        window.addEventListener('hashchange', tampilkanHalaman);
+        tampilkanHalaman();
+    </script>
+</body>
+
+</html>
