@@ -518,6 +518,9 @@ footer {
 .lsejarah {
     background-image: url("img/ikon/sejarah.webp");
 }
+.lwinner {
+    background-image: url("img/ikon/winner.png");
+}
 
 .grid {
     gap: 0;
