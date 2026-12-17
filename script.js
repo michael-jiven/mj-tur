@@ -11,16 +11,16 @@ const SEASON_VANGUARD_AKTIF = 1;
 // lalu tambahkan atau aktifkan baris season yang sesuai.
 // Season yang belum punya baris tampil sebagai "Segera diumumkan".
 const POSTER_VANGUARD_SEJARAH = {
-    1: 'img/vanguard/s1.jpg',
-    2: 'img/vanguard/s2.jpg',
-    3: 'img/vanguard/s3.jpg',
-    4: 'img/vanguard/s4.jpg',
-    5: 'img/vanguard/s5.jpg',
-    6: 'img/vanguard/s6.jpg',
-    7: 'img/vanguard/s7.jpg',
-    8: 'img/vanguard/s8.jpg',
-    9: 'img/vanguard/s9.jpg',
-    10: 'img/vanguard/s10.jpg'
+    1: 'img/vanguard/s1.png',
+    2: 'img/vanguard/s2.png',
+    3: 'img/vanguard/s3.png',
+    4: 'img/vanguard/s4.png',
+    5: 'img/vanguard/s5.png',
+    6: 'img/vanguard/s6.png',
+    7: 'img/vanguard/s7.png',
+    8: 'img/vanguard/s8.png',
+    9: 'img/vanguard/s9.png',
+    10: 'img/vanguard/s10.png'
 };
 
 // Poster arsip MJ TUR lama (Season 1 sampai 15).
