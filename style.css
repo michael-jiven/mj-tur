@@ -518,9 +518,6 @@ footer {
 .lsejarah {
     background-image: url("img/ikon/sejarah.webp");
 }
-.lwinner {
-    background-image: url("img/ikon/winner.png");
-}
 
 .grid {
     gap: 0;
@@ -914,4 +911,147 @@ footer {
 
 .p.next span {
     font-size: 26px;
+}
+
+.sertifikat {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+.p.kosong {
+    aspect-ratio: 4 / 3;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ===== Bagan langsung dan halaman panitia ===== */
+
+.info-bagan {
+    font-size: 14px;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+
+.m > div.menang {
+    font-weight: bold;
+    background: rgba(240, 248, 255, 0.18);
+}
+
+.m > div.menang::before {
+    content: "✓ ";
+}
+
+.m > div.kalah {
+    opacity: 0.55;
+}
+
+.br.admin .m > div {
+    cursor: pointer;
+}
+
+.li.arsip {
+    flex-direction: column;
+    gap: 4px;
+}
+
+.panel {
+    border: 1px solid aliceblue;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.panel h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.petunjuk {
+    font-size: 13px;
+    font-weight: normal;
+    margin: 6px 0;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 15px;
+    border: 1px solid aliceblue;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    color: aliceblue;
+    font-size: 16px;
+    resize: vertical;
+}
+
+.pesan-panitia {
+    display: none;
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border: 1px solid aliceblue;
+    border-radius: 15px;
+    background: rgba(6, 34, 70, 0.95);
+    font-size: 15px;
+}
+
+.pesan-panitia.tampil {
+    display: block;
+}
+
+.pesan-panitia.galat {
+    border-color: #EF9F27;
+}
+
+.dlg {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.dlg-kotak {
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid aliceblue;
+    border-radius: 15px;
+    background: rgba(6, 34, 70, 0.97);
+    padding: 16px;
+    text-align: left;
+}
+
+.dlg-kotak h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.dlg-kotak p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.dlg-pilihan {
+    display: grid;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.dlg-tombol {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 8px;
 }

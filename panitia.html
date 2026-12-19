@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <title>Panel Panitia - MJ TUR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-halaman="panitia">
+    <main>
+        <h2>Panel Panitia</h2>
+
+        <div class="info-bagan" id="info-panitia">Memuat data...</div>
+
+        <div class="pesan-panitia" id="pesan-panitia"></div>
+
+        <div class="panel">
+            <h3>Pengaturan season</h3>
+
+            <label for="pilih-jumlah-tim">Jumlah tim</label>
+            <select id="pilih-jumlah-tim"></select>
+            <div class="petunjuk" id="petunjuk-jumlah-tim"></div>
+            <button class="btn" id="tombol-simpan-jumlah" type="button">Simpan jumlah tim</button>
+
+            <label for="isi-nama-tim">Nama tim (satu nama per baris, urutan = Tim 1, Tim 2, dan seterusnya)</label>
+            <textarea id="isi-nama-tim" rows="10"></textarea>
+            <div class="petunjuk" id="hitung-nama-tim"></div>
+            <button class="btn" id="tombol-simpan-nama" type="button">Simpan nama tim</button>
+
+            <button class="btn" id="tombol-ubah-season" type="button">Ubah nomor season</button>
+        </div>
+
+        <div class="panel">
+            <h3>Bagan</h3>
+            <div class="petunjuk">Ketuk nama tim untuk menjadikannya pemenang. Ketuk pemenang untuk membatalkan. Di kotak kuning, pilih tim kalah yang menjadi lawan.</div>
+
+            <div class="scroll">
+                <div class="br admin" id="wadah-bagan"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Juara</h3>
+
+            <div id="ringkasan-juara"></div>
+
+            <label for="pilih-juara3">Juara 3 (ditentukan panitia)</label>
+            <select id="pilih-juara3"></select>
+            <button class="btn" id="tombol-simpan-juara3" type="button">Simpan juara 3</button>
+        </div>
+
+        <div class="panel">
+            <h3>Season berikutnya</h3>
+            <div class="petunjuk">Reset menghapus nama tim, hasil, dan juara. Hasilnya disimpan di arsip dan nomor season naik satu.</div>
+
+            <button class="btn" id="tombol-reset" type="button">Reset untuk season berikutnya</button>
+            <button class="btn" id="tombol-batalkan-reset" type="button" hidden>Batalkan reset terakhir</button>
+        </div>
+
+        <div class="panel">
+            <h3>Arsip season</h3>
+
+            <div id="daftar-arsip"></div>
+        </div>
+
+        <div class="home-nav">
+            <a class="card" href="beranda.html">
+                <div class="ic">
+                    <span class="lg lberanda"></span>
+                </div>
+                <div>
+                    <h3>Beranda</h3>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <footer>© 2026/2027 MJ TUR</footer>
+
+    <script src="script.js"></script>
+    <script type="module">
+        import { mulaiPanitia } from './panitia.js';
+
+        mulaiPanitia();
+    </script>
+</body>
+
+</html>

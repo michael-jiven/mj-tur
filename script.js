@@ -2,7 +2,9 @@
 // 1. DATA POSTER
 // ============================================================
 
-// Season VANGUARD yang sedang dibuka/berjalan.
+// Season VANGUARD yang sedang dibuka/berjalan (cadangan).
+// Normalnya nomor season mengikuti data dari panitia (naik otomatis saat reset).
+// Angka ini hanya dipakai jika server tidak bisa dihubungi.
 // Poster season ini tampil di beranda dengan efek neon.
 const SEASON_VANGUARD_AKTIF = 1;
 
@@ -11,16 +13,16 @@ const SEASON_VANGUARD_AKTIF = 1;
 // lalu tambahkan atau aktifkan baris season yang sesuai.
 // Season yang belum punya baris tampil sebagai "Segera diumumkan".
 const POSTER_VANGUARD_SEJARAH = {
-    1: 'img/vanguard/s1.png',
-    2: 'img/vanguard/s2.png',
-    3: 'img/vanguard/s3.png',
-    4: 'img/vanguard/s4.png',
-    5: 'img/vanguard/s5.png',
-    6: 'img/vanguard/s6.png',
-    7: 'img/vanguard/s7.png',
-    8: 'img/vanguard/s8.png',
-    9: 'img/vanguard/s9.png',
-    10: 'img/vanguard/s10.png'
+    1: 'img/vanguard/s1.jpg',
+    2: 'img/vanguard/s2.jpg',
+    3: 'img/vanguard/s3.jpg',
+    4: 'img/vanguard/s4.jpg',
+    5: 'img/vanguard/s5.jpg',
+    6: 'img/vanguard/s6.jpg',
+    7: 'img/vanguard/s7.jpg',
+    8: 'img/vanguard/s8.jpg',
+    9: 'img/vanguard/s9.jpg',
+    10: 'img/vanguard/s10.jpg'
 };
 
 // Poster arsip MJ TUR lama (Season 1 sampai 15).
@@ -41,6 +43,28 @@ const POSTER_ARSIP_SEJARAH = {
     15: 'img/arsip/s15.jpg'
 };
 
+
+// Sertifikat pemenang VANGUARD.
+// Juara 1 sampai 3 dijadikan satu gambar (grid dari Picsart) untuk tiap season.
+// Cara menambah: unggah gambar ke folder img/winner/,
+// lalu hapus tanda // di depan baris season yang sesuai.
+// Season yang belum punya baris tampil sebagai "Sertifikat belum tersedia".
+// Jika nanti ada season lebih dari 10, cukup tambahkan barisnya (contoh 11: ...).
+const SERTIFIKAT_VANGUARD_WINNER = {
+    // 1: 'img/winner/s1.jpg',
+    // 2: 'img/winner/s2.jpg',
+    // 3: 'img/winner/s3.jpg',
+    // 4: 'img/winner/s4.jpg',
+    // 5: 'img/winner/s5.jpg',
+    // 6: 'img/winner/s6.jpg',
+    // 7: 'img/winner/s7.jpg',
+    // 8: 'img/winner/s8.jpg',
+    // 9: 'img/winner/s9.jpg',
+    // 10: 'img/winner/s10.jpg'
+};
+
+// Jumlah season yang selalu ditampilkan (kosong jika belum ada sertifikat).
+const JUMLAH_SEASON_WINNER_MINIMAL = 10;
 
 // ============================================================
 // 2. DATA JADWAL, TIM, DAN PENDAFTARAN
@@ -157,9 +181,6 @@ const PESAN_WA_TIM = [
 // 3. FUNGSI BANTU
 // ============================================================
 
-// Jumlah tim yang dipilih di halaman Bagan Turnamen.
-let jumlahTimBagan = 24;
-
 function amankanTeks(teks) {
     return String(teks).replace(/[&<>"]/g, function (karakter) {
         return {
@@ -202,23 +223,53 @@ function buatKartuPoster(alamatGambar, teksAlternatif, label) {
 // ============================================================
 
 // beranda.html : poster turnamen yang sedang berjalan (efek neon)
-function isiPosterBeranda() {
-    const posterAktif = POSTER_VANGUARD_SEJARAH[SEASON_VANGUARD_AKTIF];
+function tampilkanPosterBeranda(season) {
+    const posterAktif = POSTER_VANGUARD_SEJARAH[season];
     const wadahPoster = document.getElementById('poster-beranda');
+
+    if (!wadahPoster) {
+        return;
+    }
 
     if (posterAktif) {
         wadahPoster.innerHTML = `
-            <img src="${posterAktif}" alt="VANGUARD Season ${SEASON_VANGUARD_AKTIF}" onclick="perbesarPoster(this.src)">
+            <img src="${posterAktif}" alt="VANGUARD Season ${season}" onclick="perbesarPoster(this.src)">
         `;
     } else {
         wadahPoster.innerHTML = `
             <div class="nph">
                 VANGUARD
-                <span>Season ${SEASON_VANGUARD_AKTIF}</span>
+                <span>Season ${season}</span>
                 <small>Poster segera diumumkan</small>
             </div>
         `;
     }
+}
+
+// Mengambil nomor season yang sedang berjalan dari data panitia.
+async function ambilSeasonAktifDariServer() {
+    try {
+        const respons = await fetch('/api/bagan', { cache: 'no-store' });
+
+        if (!respons.ok) {
+            return SEASON_VANGUARD_AKTIF;
+        }
+
+        const data = await respons.json();
+        return Number(data.state.season) || SEASON_VANGUARD_AKTIF;
+    } catch (galat) {
+        return SEASON_VANGUARD_AKTIF;
+    }
+}
+
+function isiPosterBeranda() {
+    tampilkanPosterBeranda(SEASON_VANGUARD_AKTIF);
+
+    ambilSeasonAktifDariServer().then(function (season) {
+        if (season !== SEASON_VANGUARD_AKTIF) {
+            tampilkanPosterBeranda(season);
+        }
+    });
 }
 
 // daftar.html : tombol Tim dan Solo membuka WhatsApp dengan pesan siap pakai
@@ -266,6 +317,34 @@ function isiListTim() {
         barisTim || '<div class="empty">Belum ada tim terdaftar</div>';
 }
 
+// winner.html : kumpulan sertifikat pemenang tiap season VANGUARD
+function isiHalamanWinner() {
+    const nomorSeasonTertinggi = Math.max(
+        JUMLAH_SEASON_WINNER_MINIMAL,
+        ...Object.keys(SERTIFIKAT_VANGUARD_WINNER).map(Number)
+    );
+    let kartuSertifikat = '';
+
+    for (let season = 1; season <= nomorSeasonTertinggi; season++) {
+        const sertifikat = SERTIFIKAT_VANGUARD_WINNER[season];
+        const label = 'VANGUARD Season ' + season;
+
+        if (sertifikat) {
+            kartuSertifikat += buatKartuPoster(sertifikat, 'Sertifikat ' + label, label);
+        } else {
+            kartuSertifikat += `
+                <div class="pw">
+                    <div class="p miss kosong">Sertifikat belum tersedia</div>
+                    <div class="pl">${label}</div>
+                </div>
+            `;
+        }
+    }
+
+    document.getElementById('daftar-sertifikat').innerHTML = kartuSertifikat;
+}
+
+
 // sejarah.html : arsip poster lama dan poster VANGUARD
 function isiHalamanSejarah() {
     let kartuArsip = '';
@@ -309,288 +388,7 @@ function isiHalamanSejarah() {
 
 
 // ============================================================
-// 5. BAGAN TURNAMEN (bagan.html)
-// ============================================================
-
-// Aturan bagan:
-// - Semua pertandingan hanya 2 tim.
-// - Tidak ada BYE, semua tim bermain di setiap babak yang diikuti.
-// - Jika jumlah tim di suatu babak ganjil, satu tim tidak punya lawan.
-//   Tim itu bermain di "pertandingan penantang" melawan salah satu tim
-//   yang kalah di babak yang sama (diundi).
-
-const TINGGI_KOTAK = 56;
-const JARAK_PUSAT_KOTAK = 68;
-
-function buatNamaBabak(indeksBabak, totalBabak) {
-    const sisaBabak = totalBabak - 1 - indeksBabak;
-
-    if (sisaBabak === 0) {
-        return 'Final';
-    }
-    if (sisaBabak === 1) {
-        return 'Semifinal';
-    }
-    return 'Babak ' + (indeksBabak + 1);
-}
-
-function ambilNamaTim(nomorTim) {
-    const tim = DAFTAR_TIM[nomorTim - 1];
-    return tim ? amankanTeks(tim.nama) : 'Tim ' + nomorTim;
-}
-
-// Menghitung jumlah tim dan pertandingan di setiap babak.
-function hitungStrukturBagan(jumlahTim) {
-    const struktur = [];
-    let jumlahTersisa = jumlahTim;
-
-    while (jumlahTersisa > 1) {
-        const pertandinganBiasa = Math.floor(jumlahTersisa / 2);
-        const adaPenantang = jumlahTersisa % 2 === 1;
-
-        struktur.push({
-            jumlahTim: jumlahTersisa,
-            pertandinganBiasa: pertandinganBiasa,
-            adaPenantang: adaPenantang
-        });
-
-        jumlahTersisa = pertandinganBiasa + (adaPenantang ? 1 : 0);
-    }
-
-    return struktur;
-}
-
-// Membuat daftar kotak pertandingan beserta posisi vertikalnya.
-function hitungKotakBagan(jumlahTim) {
-    const struktur = hitungStrukturBagan(jumlahTim);
-    const semuaBabak = [];
-    let pusatBabakSebelumnya = [];
-
-    struktur.forEach(function (babak, indeksBabak) {
-        const kotakBabak = [];
-
-        for (let i = 0; i < babak.pertandinganBiasa; i++) {
-            let pusatY = 0;
-            let baris = ['Pemenang', 'Pemenang'];
-
-            if (indeksBabak === 0) {
-                pusatY = TINGGI_KOTAK / 2 + i * JARAK_PUSAT_KOTAK;
-                baris = [ambilNamaTim(2 * i + 1), ambilNamaTim(2 * i + 2)];
-            } else {
-                pusatY = (pusatBabakSebelumnya[2 * i] + pusatBabakSebelumnya[2 * i + 1]) / 2;
-            }
-
-            kotakBabak.push({ tipe: 'biasa', baris: baris, pusatY: pusatY });
-        }
-
-        if (babak.adaPenantang) {
-            let pusatY = 0;
-            let barisPertama = 'Pemenang';
-
-            if (indeksBabak === 0) {
-                pusatY = TINGGI_KOTAK / 2 + babak.pertandinganBiasa * JARAK_PUSAT_KOTAK;
-                barisPertama = ambilNamaTim(babak.jumlahTim);
-            } else {
-                pusatY = pusatBabakSebelumnya[babak.jumlahTim - 1];
-            }
-
-            kotakBabak.push({
-                tipe: 'penantang',
-                baris: [barisPertama, 'Tim kalah'],
-                pusatY: pusatY,
-                // Panah "kalah" hanya digambar jika babak ini punya 1 pertandingan biasa.
-                kalahDari: babak.pertandinganBiasa === 1 ? 0 : null
-            });
-        }
-
-        // Tujuan tiap kotak di babak berikutnya.
-        const jumlahLolos = kotakBabak.length;
-        const jumlahBiasaBerikutnya = Math.floor(jumlahLolos / 2);
-
-        kotakBabak.forEach(function (kotak, indeks) {
-            const terakhirDanGanjil = jumlahLolos % 2 === 1 && indeks === jumlahLolos - 1;
-            kotak.tujuan = terakhirDanGanjil ? jumlahBiasaBerikutnya : Math.floor(indeks / 2);
-        });
-
-        semuaBabak.push(kotakBabak);
-        pusatBabakSebelumnya = kotakBabak.map(function (kotak) {
-            return kotak.pusatY;
-        });
-    });
-
-    return semuaBabak;
-}
-
-function buatHtmlKotak(kotak, tinggiKolom) {
-    const kelasKotak = kotak.tipe === 'penantang' ? 'm penantang' : 'm';
-    const atributKalah = kotak.kalahDari !== null && kotak.kalahDari !== undefined
-        ? ' data-kalah-dari="' + kotak.kalahDari + '"'
-        : '';
-    const barisHtml = kotak.baris.map(function (teks) {
-        return '<div>' + teks + '</div>';
-    }).join('');
-
-    return `
-        <div class="sl" style="top: ${kotak.pusatY - TINGGI_KOTAK / 2}px">
-            <div class="${kelasKotak}" data-tujuan="${kotak.tujuan}"${atributKalah}>${barisHtml}</div>
-        </div>
-    `;
-}
-
-function gambarBagan() {
-    const semuaBabak = hitungKotakBagan(jumlahTimBagan);
-    const totalBabak = semuaBabak.length;
-    const jumlahPertandinganBabak1 = semuaBabak[0].length;
-    const tinggiKolom = (jumlahPertandinganBabak1 - 1) * JARAK_PUSAT_KOTAK + TINGGI_KOTAK;
-    let adaPenantang = false;
-    let htmlBagan = '';
-
-    semuaBabak.forEach(function (kotakBabak, indeksBabak) {
-        const htmlKotak = kotakBabak.map(function (kotak) {
-            if (kotak.tipe === 'penantang') {
-                adaPenantang = true;
-            }
-            return buatHtmlKotak(kotak, tinggiKolom);
-        }).join('');
-
-        htmlBagan += `
-            <div class="col">
-                <h4>${buatNamaBabak(indeksBabak, totalBabak)}</h4>
-                <div class="cb" style="height: ${tinggiKolom}px">
-                    ${htmlKotak}
-                </div>
-            </div>
-        `;
-    });
-
-    // Kotak Juara sejajar dengan kotak Final.
-    const pusatFinal = semuaBabak[totalBabak - 1][0].pusatY;
-    htmlBagan += `
-        <div class="col">
-            <h4>Juara</h4>
-            <div class="cb" style="height: ${tinggiKolom}px">
-                <div class="sl" style="top: ${pusatFinal - 15}px">
-                    <div class="m" style="height: 30px">
-                        <div>🏆 Juara</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    let keterangan = 'Semua pertandingan 2 tim, tanpa BYE.';
-    if (adaPenantang) {
-        keterangan += ' Jika jumlah tim di suatu babak ganjil, tim yang tidak punya lawan bermain di pertandingan penantang (garis kuning) melawan salah satu tim yang kalah di babak itu (diundi).';
-    }
-    document.getElementById('keterangan-bagan').textContent = keterangan;
-
-    const wadahBagan = document.getElementById('wadah-bagan');
-    wadahBagan.innerHTML = htmlBagan;
-    gambarGarisBagan(wadahBagan);
-}
-
-// Garis penghubung antar kotak pertandingan (satu jalur SVG dengan sudut siku).
-function gambarGarisBagan(wadahBagan) {
-    const semuaKolom = wadahBagan.querySelectorAll('.col');
-    const posisiWadah = wadahBagan.getBoundingClientRect();
-    const namespaceSvg = 'http://www.w3.org/2000/svg';
-    let jalurGaris = '';
-    let jalurKalah = '';
-    let kepalaPanah = '';
-
-    function ambilTitikKotak(kotak) {
-        const posisi = kotak.getBoundingClientRect();
-        return {
-            kiri: posisi.left - posisiWadah.left,
-            kanan: posisi.right - posisiWadah.left,
-            atas: posisi.top - posisiWadah.top,
-            bawah: posisi.bottom - posisiWadah.top,
-            tengahX: (posisi.left + posisi.right) / 2 - posisiWadah.left,
-            tengahY: posisi.top - posisiWadah.top + posisi.height / 2
-        };
-    }
-
-    for (let k = 0; k < semuaKolom.length - 1; k++) {
-        const kotakBabakIni = semuaKolom[k].querySelectorAll('.m');
-        const kotakBabakBerikutnya = semuaKolom[k + 1].querySelectorAll('.m');
-
-        kotakBabakIni.forEach(function (kotak) {
-            const asal = ambilTitikKotak(kotak);
-            const tujuan = ambilTitikKotak(kotakBabakBerikutnya[Number(kotak.dataset.tujuan)]);
-
-            const xAwal = asal.kanan - 1;
-            const xAkhir = tujuan.kiri + 1;
-            const xTengah = (xAwal + xAkhir) / 2;
-
-            jalurGaris += 'M' + xAwal + ' ' + asal.tengahY;
-            jalurGaris += 'H' + xTengah;
-            jalurGaris += 'V' + tujuan.tengahY;
-            jalurGaris += 'H' + xAkhir;
-
-            // Panah putus-putus: tim yang kalah menuju pertandingan penantang.
-            if (kotak.dataset.kalahDari !== undefined) {
-                const kotakAsalKalah = kotakBabakIni[Number(kotak.dataset.kalahDari)];
-                const titikAsalKalah = ambilTitikKotak(kotakAsalKalah);
-                const x = titikAsalKalah.tengahX;
-                const yAkhir = asal.atas - 2;
-
-                jalurKalah += 'M' + x + ' ' + (titikAsalKalah.bawah + 2) + 'V' + (yAkhir - 4);
-                kepalaPanah += 'M' + (x - 4) + ' ' + (yAkhir - 6) + 'L' + x + ' ' + yAkhir + 'L' + (x + 4) + ' ' + (yAkhir - 6);
-            }
-        });
-    }
-
-    const svg = document.createElementNS(namespaceSvg, 'svg');
-    svg.setAttribute('width', posisiWadah.width);
-    svg.setAttribute('height', posisiWadah.height);
-
-    const garis = document.createElementNS(namespaceSvg, 'path');
-    garis.setAttribute('d', jalurGaris);
-    garis.setAttribute('fill', 'none');
-    garis.setAttribute('stroke', 'aliceblue');
-    garis.setAttribute('stroke-width', '2.5');
-    garis.setAttribute('stroke-linecap', 'round');
-    garis.setAttribute('stroke-linejoin', 'round');
-    svg.appendChild(garis);
-
-    if (jalurKalah) {
-        const garisKalah = document.createElementNS(namespaceSvg, 'path');
-        garisKalah.setAttribute('d', jalurKalah);
-        garisKalah.setAttribute('fill', 'none');
-        garisKalah.setAttribute('stroke', '#EF9F27');
-        garisKalah.setAttribute('stroke-width', '2');
-        garisKalah.setAttribute('stroke-dasharray', '5 4');
-        garisKalah.setAttribute('stroke-linecap', 'round');
-        garisKalah.setAttribute('stroke-linejoin', 'round');
-        svg.appendChild(garisKalah);
-
-        const kepala = document.createElementNS(namespaceSvg, 'path');
-        kepala.setAttribute('d', kepalaPanah);
-        kepala.setAttribute('fill', 'none');
-        kepala.setAttribute('stroke', '#EF9F27');
-        kepala.setAttribute('stroke-width', '2');
-        kepala.setAttribute('stroke-linecap', 'round');
-        kepala.setAttribute('stroke-linejoin', 'round');
-        svg.appendChild(kepala);
-    }
-
-    wadahBagan.appendChild(svg);
-}
-
-function siapkanHalamanBagan() {
-    gambarBagan();
-
-    const slider = document.getElementById('slider-jumlah-tim');
-    slider.oninput = function () {
-        jumlahTimBagan = Number(slider.value);
-        document.getElementById('label-jumlah-tim').textContent = jumlahTimBagan;
-        gambarBagan();
-    };
-}
-
-
-// ============================================================
-// 6. MENJALANKAN HALAMAN
+// 5. MENJALANKAN HALAMAN
 // ============================================================
 
 // Setiap file HTML punya atribut data-halaman di tag <body>.
@@ -600,8 +398,8 @@ const ISI_HALAMAN = {
     daftar: isiTombolDaftar,
     jadwal: isiJadwal,
     list: isiListTim,
-    bagan: siapkanHalamanBagan,
-    sejarah: isiHalamanSejarah
+    sejarah: isiHalamanSejarah,
+    winner: isiHalamanWinner
 };
 
 function jalankanHalaman(namaHalaman) {

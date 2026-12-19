@@ -1,0 +1,17 @@
+// GET /api/panitia/data : data lengkap untuk halaman panitia.
+
+import { bacaKondisi } from '../../_lib/penyimpanan.js';
+
+export async function onRequestGet(context) {
+    const kondisi = await bacaKondisi(context.env.DB);
+
+    return Response.json(
+        {
+            email: context.data.email,
+            state: kondisi.state,
+            arsip: kondisi.arsip,
+            adaCadangan: kondisi.cadangan !== null
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+    );
+}

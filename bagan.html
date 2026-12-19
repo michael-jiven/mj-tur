@@ -17,12 +17,13 @@
     <main>
         <h2>Bagan Turnamen</h2>
 
-        <div class="ctl">
-            <label>Jumlah tim: <output id="label-jumlah-tim">24</output></label>
-            <input type="range" id="slider-jumlah-tim" min="7" max="32" value="24">
-        </div>
+        <div class="info-bagan" id="info-bagan">Memuat bagan...</div>
 
-        <div class="keterangan-bagan" id="keterangan-bagan"></div>
+        <div id="ringkasan-juara"></div>
+
+        <div class="keterangan-bagan">
+            Semua pertandingan 2 tim, tanpa BYE. Jika jumlah tim di suatu babak ganjil, tim yang tidak punya lawan bermain di pertandingan penantang (garis kuning) melawan salah satu tim yang kalah di babak itu (diundi). Bagan diperbarui otomatis.
+        </div>
 
         <div class="scroll">
             <div class="br" id="wadah-bagan"></div>
@@ -56,7 +57,7 @@
         </div>
 
         <div class="home-nav">
-            <a class="card" href="index.html">
+            <a class="card" href="beranda.html">
                 <div class="ic">
                     <span class="lg lberanda"></span>
                 </div>
@@ -70,6 +71,11 @@
     <footer>© 2026/2027 MJ TUR</footer>
 
     <script src="script.js"></script>
+    <script type="module">
+        import { mulaiBaganPublik } from './bagan-publik.js';
+
+        mulaiBaganPublik();
+    </script>
 </body>
 
 </html>
