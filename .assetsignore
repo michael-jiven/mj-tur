@@ -2,3 +2,7 @@ wrangler.jsonc
 .assetsignore
 .gitignore
 README.md
+README.txt
+PANDUAN-SETUP.txt
+worker.js
+functions
