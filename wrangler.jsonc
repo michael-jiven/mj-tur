@@ -1,7 +1,17 @@
 {
   "name": "mj-tur",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./"
-  }
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mjtur-db",
+      "database_id": "f1b3034f-8fdc-46b1-88b8-681dcd988b34"
+    }
+  ]
 }
