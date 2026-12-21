@@ -9,6 +9,8 @@
 // ============================================================
 
 import { onRequestGet as bacaBaganPublik } from './functions/api/bagan.js';
+import { onRequestPost as keluarPanitia } from './functions/api/keluar.js';
+import { onRequestPost as masukPanitia } from './functions/api/masuk.js';
 import { onRequest as periksaLoginPanitia } from './functions/api/panitia/_middleware.js';
 import { onRequestGet as bacaDataPanitia } from './functions/api/panitia/data.js';
 import { onRequestPost as kirimAksiPanitia } from './functions/api/panitia/aksi.js';
@@ -47,6 +49,18 @@ export default {
         if (alamat === '/api/bagan') {
             return request.method === 'GET'
                 ? bacaBaganPublik({ request: request, env: env })
+                : jawabGalat('Metode tidak diizinkan.', 405);
+        }
+
+        if (alamat === '/api/masuk') {
+            return request.method === 'POST'
+                ? masukPanitia({ request: request, env: env })
+                : jawabGalat('Metode tidak diizinkan.', 405);
+        }
+
+        if (alamat === '/api/keluar') {
+            return request.method === 'POST'
+                ? keluarPanitia({ request: request, env: env })
                 : jawabGalat('Metode tidak diizinkan.', 405);
         }
 

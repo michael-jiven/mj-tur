@@ -44,7 +44,9 @@ async function panggilApi(alamat, opsi) {
     }
 
     if (!respons.ok) {
-        throw new Error(data.galat || 'Terjadi kesalahan (' + respons.status + ').');
+        const galat = new Error(data.galat || 'Terjadi kesalahan (' + respons.status + ').');
+        galat.status = respons.status;
+        throw galat;
     }
 
     return data;
@@ -59,7 +61,11 @@ async function kirimAksi(isiAksi) {
         });
         return true;
     } catch (galat) {
-        tampilkanPesan(galat.message, true);
+        if (galat.status === 401) {
+            tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
+        } else {
+            tampilkanPesan(galat.message, true);
+        }
         return false;
     }
 }
@@ -250,7 +256,7 @@ function tampilkanBagan() {
     const bagan = hitungBagan(state);
 
     document.getElementById('info-panitia').textContent =
-        'Masuk sebagai ' + kondisi.email + ' · VANGUARD Season ' + state.season + ' · ' + state.jumlahTim + ' tim';
+        'Masuk sebagai ' + kondisi.pengguna + ' · VANGUARD Season ' + state.season + ' · ' + state.jumlahTim + ' tim';
 
     gambarBagan(document.getElementById('wadah-bagan'), state, bagan, 'panitia');
     tampilkanRingkasanJuara(bagan);
@@ -476,8 +482,72 @@ async function muatUlangData() {
         tampilkanBagan();
         isiPilihanJuara3();
     } catch (galat) {
-        tampilkanPesan(galat.message, true);
+        if (galat.status === 401) {
+            tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
+        } else {
+            tampilkanPesan(galat.message, true);
+        }
     }
+}
+
+// ------------------------------------------------------------
+// LOGIN DAN LOGOUT
+// ------------------------------------------------------------
+
+function tampilkanFormLogin(pesan) {
+    clearInterval(penghitungWaktu);
+
+    document.getElementById('isi-panitia').hidden = true;
+    document.getElementById('form-login').hidden = false;
+    document.getElementById('info-panitia').textContent = 'Halaman ini khusus panitia.';
+    document.getElementById('pesan-login').textContent = pesan || '';
+}
+
+function tampilkanIsiPanitia() {
+    document.getElementById('form-login').hidden = true;
+    document.getElementById('isi-panitia').hidden = false;
+    document.getElementById('isi-kata-sandi').value = '';
+    document.getElementById('pesan-login').textContent = '';
+}
+
+async function masukPanitia() {
+    const kolom = document.getElementById('isi-kata-sandi');
+    const pesanLogin = document.getElementById('pesan-login');
+    const tombol = document.getElementById('tombol-masuk');
+
+    if (kolom.value === '') {
+        pesanLogin.textContent = 'Isi kata sandi dulu.';
+        return;
+    }
+
+    tombol.disabled = true;
+    pesanLogin.textContent = 'Memeriksa...';
+
+    try {
+        await panggilApi('/api/masuk', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kataSandi: kolom.value })
+        });
+    } catch (galat) {
+        pesanLogin.textContent = galat.message;
+        tombol.disabled = false;
+        return;
+    }
+
+    tombol.disabled = false;
+    await muatDataAwal();
+}
+
+async function keluarPanitia() {
+    try {
+        await panggilApi('/api/keluar', { method: 'POST' });
+    } catch (galat) {
+        // Tetap lanjut: yang penting tampilan kembali ke layar login.
+    }
+
+    kondisi = null;
+    tampilkanFormLogin('Anda sudah keluar.');
 }
 
 function pasangPenanganKlik() {
@@ -496,19 +566,28 @@ function pasangPenanganKlik() {
     document.getElementById('tombol-reset').addEventListener('click', resetSeason);
     document.getElementById('tombol-batalkan-reset').addEventListener('click', batalkanReset);
     document.getElementById('isi-nama-tim').addEventListener('input', perbaruiHitungNama);
+    document.getElementById('tombol-masuk').addEventListener('click', masukPanitia);
+    document.getElementById('tombol-keluar').addEventListener('click', keluarPanitia);
+    document.getElementById('isi-kata-sandi').addEventListener('keydown', function (peristiwa) {
+        if (peristiwa.key === 'Enter') {
+            masukPanitia();
+        }
+    });
 }
 
-export async function mulaiPanitia() {
-    isiPilihanJumlahTim();
-    pasangPenanganKlik();
-
+async function muatDataAwal() {
     try {
         kondisi = await panggilApi('/api/panitia/data');
     } catch (galat) {
-        document.getElementById('info-panitia').textContent = galat.message;
+        if (galat.status === 401) {
+            tampilkanFormLogin('');
+        } else {
+            document.getElementById('info-panitia').textContent = galat.message;
+        }
         return;
     }
 
+    tampilkanIsiPanitia();
     perbaruiSemuaTampilan();
 
     clearInterval(penghitungWaktu);
@@ -521,9 +600,15 @@ export async function mulaiPanitia() {
     if (!pendengarSudahDipasang) {
         pendengarSudahDipasang = true;
         document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'visible') {
+            if (document.visibilityState === 'visible' && kondisi !== null) {
                 muatUlangData();
             }
         });
     }
+}
+
+export async function mulaiPanitia() {
+    isiPilihanJumlahTim();
+    pasangPenanganKlik();
+    await muatDataAwal();
 }

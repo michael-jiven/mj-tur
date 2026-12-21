@@ -20,7 +20,7 @@ export async function onRequestPost(context) {
 
         return Response.json(
             {
-                email: context.data.email,
+                pengguna: context.data.pengguna,
                 state: kondisiBaru.state,
                 arsip: kondisiBaru.arsip,
                 adaCadangan: kondisiBaru.cadangan !== null

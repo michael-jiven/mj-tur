@@ -7,7 +7,7 @@ export async function onRequestGet(context) {
 
     return Response.json(
         {
-            email: context.data.email,
+            pengguna: context.data.pengguna,
             state: kondisi.state,
             arsip: kondisi.arsip,
             adaCadangan: kondisi.cadangan !== null
