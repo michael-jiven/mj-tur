@@ -136,7 +136,7 @@ const JADWAL_VANGUARD = [
 const DAFTAR_TIM = [];
 
 // Nomor WhatsApp panitia (format internasional tanpa tanda +).
-const NOMOR_WA_PANITIA = '6288286173799';
+const NOMOR_WA_PANITIA = '62881012522177';
 
 const PESAN_WA_SOLO = [
     '*Untuk pembayaran, ketik QRIS*',
