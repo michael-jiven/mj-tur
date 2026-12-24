@@ -22,6 +22,7 @@ export async function onRequestPost(context) {
             {
                 pengguna: context.data.pengguna,
                 state: kondisiBaru.state,
+                daftarTim: kondisiBaru.daftarTim,
                 arsip: kondisiBaru.arsip,
                 adaCadangan: kondisiBaru.cadangan !== null
             },

@@ -9,6 +9,7 @@ export async function onRequestGet(context) {
         {
             pengguna: context.data.pengguna,
             state: kondisi.state,
+            daftarTim: kondisi.daftarTim,
             arsip: kondisi.arsip,
             adaCadangan: kondisi.cadangan !== null
         },

@@ -4,7 +4,7 @@
 // Tabel dibuat otomatis saat pertama kali dipakai.
 // ============================================================
 
-import { buatKondisiAwal } from './aksi.js';
+import { buatKondisiAwal, normalisasiKondisi } from './aksi.js';
 
 const KUNCI_KONDISI = 'kondisi-turnamen';
 let tabelSudahDisiapkan = false;
@@ -33,7 +33,7 @@ export async function bacaKondisi(database) {
         return buatKondisiAwal(Date.now());
     }
 
-    return JSON.parse(baris.nilai);
+    return normalisasiKondisi(JSON.parse(baris.nilai));
 }
 
 export async function simpanKondisi(database, kondisi) {

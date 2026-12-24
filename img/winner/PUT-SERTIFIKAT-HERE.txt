@@ -1,0 +1,1 @@
+Taruh gambar sertifikat pemenang di folder ini (s1.jpg, s2.jpg, dst), lalu aktifkan barisnya di SERTIFIKAT_VANGUARD_WINNER pada script.js.

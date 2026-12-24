@@ -5,12 +5,16 @@
 // ============================================================
 
 import { ambilNamaTim, hitungBagan } from './bagan-inti.js';
+import { buatTautanWhatsapp } from './daftar-tim.js';
 import { amankanTeks, gambarBagan } from './bagan-tampilan.js';
 
 const JEDA_PERBARUI_MS = 60000;
 let penghitungWaktu = null;
 let dataTerakhir = null;
+let dataTerakhirState = null;
 let pendengarSudahDipasang = false;
+let daftarTimTersimpan = null;
+let waktuDaftarTimTersimpan = 0;
 
 function formatJam(waktu) {
     return new Intl.DateTimeFormat('id-ID', {
@@ -52,6 +56,8 @@ function tampilkanRingkasanJuara(state, bagan) {
 }
 
 function tampilkanData(state) {
+    dataTerakhirState = state;
+
     const wadahBagan = document.getElementById('wadah-bagan');
     const bagan = hitungBagan(state);
 
@@ -115,8 +121,123 @@ function jalankanPembaruan() {
     }, JEDA_PERBARUI_MS);
 }
 
+// ------------------------------------------------------------
+// KONTAK KAPTEN
+// Kapten saling menghubungi sendiri untuk membuat room, jadi
+// mengetuk nama tim di bagan menampilkan nomor kapten tim itu.
+// Daftar tim diambil saat dibutuhkan saja (hemat kuota server).
+// ------------------------------------------------------------
+
+async function ambilDaftarTim() {
+    const sekarang = Date.now();
+
+    if (daftarTimTersimpan !== null && sekarang - waktuDaftarTimTersimpan < JEDA_PERBARUI_MS) {
+        return daftarTimTersimpan;
+    }
+
+    const respons = await fetch('/api/daftar-tim', { cache: 'no-store' });
+
+    if (!respons.ok) {
+        throw new Error('Respons server ' + respons.status);
+    }
+
+    const data = await respons.json();
+    daftarTimTersimpan = data.daftarTim;
+    waktuDaftarTimTersimpan = sekarang;
+    return daftarTimTersimpan;
+}
+
+function cariTimDariNama(daftarTim, nama) {
+    const namaDicari = nama.trim().toLowerCase();
+
+    return daftarTim.find(function (tim) {
+        return tim.nama.trim().toLowerCase() === namaDicari;
+    });
+}
+
+function buatHtmlKontak(tim) {
+    const nomorKapten = [tim.noKapten1, tim.noKapten2].filter(Boolean);
+
+    if (nomorKapten.length === 0) {
+        return '<p>Nomor kapten belum diisi panitia.</p>';
+    }
+
+    return nomorKapten.map(function (nomor, indeks) {
+        const tautan = buatTautanWhatsapp(nomor);
+        const tombol = tautan === null
+            ? ''
+            : '<a class="btn" href="' + tautan + '" target="_blank" rel="noopener">Chat kapten ' + (indeks + 1) + '</a>';
+
+        return '<p>Kapten ' + (indeks + 1) + ': <b>' + amankanTeks(nomor) + '</b></p>' + tombol;
+    }).join('');
+}
+
+function bukaKotakKontak(judul, isiHtml) {
+    const lapisan = document.createElement('div');
+    lapisan.className = 'dlg';
+    lapisan.innerHTML = `
+        <div class="dlg-kotak">
+            <h3>${judul}</h3>
+            ${isiHtml}
+            <div class="dlg-tombol">
+                <button type="button" class="btn" data-aksi="tutup">Tutup</button>
+            </div>
+        </div>
+    `;
+
+    lapisan.addEventListener('click', function (peristiwa) {
+        if (peristiwa.target === lapisan || peristiwa.target.closest('[data-aksi="tutup"]')) {
+            lapisan.remove();
+        }
+    });
+
+    document.body.appendChild(lapisan);
+}
+
+async function tampilkanKontakTim(baris) {
+    const timId = Number(baris.dataset.tim);
+
+    if (!timId || !dataTerakhirState) {
+        return;
+    }
+
+    const namaTim = ambilNamaTim(dataTerakhirState, timId);
+    const judul = amankanTeks(namaTim);
+
+    try {
+        const tim = cariTimDariNama(await ambilDaftarTim(), namaTim);
+
+        bukaKotakKontak(
+            judul,
+            tim ? buatHtmlKontak(tim) : '<p>Nomor kapten tim ini belum ditemukan. Cek halaman List Tim.</p><a class="btn" href="list.html">Buka List Tim</a>'
+        );
+    } catch (galat) {
+        bukaKotakKontak(judul, '<p>Kontak belum bisa dimuat. Coba lagi sebentar.</p>');
+    }
+}
+
+function pasangPenangkapKlikTim() {
+    const wadahBagan = document.getElementById('wadah-bagan');
+
+    if (!wadahBagan || wadahBagan.dataset.kontakDipasang) {
+        return;
+    }
+
+    wadahBagan.dataset.kontakDipasang = '1';
+    wadahBagan.classList.add('interaktif');
+    wadahBagan.addEventListener('click', function (peristiwa) {
+        const baris = peristiwa.target.closest('.m > div[data-tim]');
+
+        if (baris) {
+            tampilkanKontakTim(baris);
+        }
+    });
+}
+
 export function mulaiBaganPublik() {
     dataTerakhir = null;
+    daftarTimTersimpan = null;
+    pasangPenangkapKlikTim();
     muatBagan();
     jalankanPembaruan();
 

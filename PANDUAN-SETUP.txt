@@ -1,0 +1,54 @@
+PANDUAN FITUR PANITIA (bagan langsung + panel panitia)
+======================================================
+Project mj-tur berjenis Worker dengan aset statis. Database D1 (mjtur-db) dan
+wrangler.jsonc sudah terpasang. Yang tersisa hanya MEMBUAT KATA SANDI PANITIA.
+
+LANGKAH 1 - Buat kata sandi panitia (secret)
+--------------------------------------------
+1. Dashboard Cloudflare > Workers & Pages > klik mj-tur > Settings.
+2. Cari "Variables and Secrets" > Add.
+3. Type: Secret (bukan Text).
+4. Variable name (WAJIB persis):  KATA_SANDI_PANITIA
+5. Value: kata sandi panjang, minimal 12 karakter, misalnya beberapa kata acak
+   yang tidak dipakai di tempat lain. Jangan tulis di GitHub.
+6. Klik Deploy (atau Save and deploy). Tunggu selesai.
+
+Opsional: tambah secret KUNCI_SESI berisi teks acak panjang untuk menandatangani
+cookie login. Jika tidak diisi, kunci diturunkan dari kata sandi (mengganti kata
+sandi otomatis mengeluarkan semua sesi lama).
+
+LANGKAH 2 - Coba
+----------------
+1. Buka mj-tur.my.id/panitia.html di HP. Harus muncul kotak "Masuk panitia".
+2. Masukkan kata sandi. Jika benar, muncul panel panitia.
+3. Isi nama tim, ketuk pemenang, lalu buka mj-tur.my.id/bagan.html dan lihat hasilnya.
+4. Setelah latihan: tekan "Reset untuk season berikutnya", lalu "Batalkan reset"
+   atau atur "Ubah nomor season" kembali ke 1 sebelum turnamen sungguhan.
+
+CARA PAKAI SAAT TURNAMEN (untuk panitia)
+----------------------------------------
+- Sebelum mulai: pilih jumlah tim (7-32), isi nama tim (satu nama per baris).
+- Pertandingan selesai: ketuk nama tim pemenang di bagan, lalu "Ya, menang".
+- Tim ganjil (kotak kuning): ketuk "Pilih tim kalah", pilih lawan hasil undian,
+  lalu ketuk pemenangnya.
+- Salah ketuk: ketuk pemenang itu lagi > "Batalkan pemenang".
+- Juara 1 dan 2 otomatis dari Final. Juara 3 dipilih manual di bagian "Juara".
+- Selesai: "Reset untuk season berikutnya" (ketik RESET). Hasil masuk arsip,
+  nomor season naik 1, poster di beranda ikut berganti.
+- Selesai bertugas: tekan "Keluar" di bagian Akun.
+
+KEAMANAN LOGIN
+--------------
+- 5 kali salah dari satu alamat IP dalam 15 menit: login dari IP itu dikunci 15 menit.
+- 60 kali salah dari seluruh dunia dalam 15 menit: login dikunci 5 menit
+  (panitia yang sudah masuk tidak terganggu).
+- Sesi berlaku 7 hari memakai cookie yang tidak bisa dibaca JavaScript.
+- Bagikan kata sandi hanya lewat chat pribadi ke rekan panitia.
+- Kata sandi bocor: ganti nilai secret KATA_SANDI_PANITIA. Semua sesi lama langsung tidak berlaku.
+
+CATATAN
+-------
+- Bagan publik menyegarkan diri tiap 60 detik dan berhenti setelah Final selesai.
+- Dua panitia sebaiknya tidak mengetuk pertandingan yang sama pada waktu yang persis sama.
+- Folder functions, worker.js, bagan-inti.js, bagan-tampilan.js, bagan-publik.js,
+  dan panitia.js adalah bagian dari fitur ini. Jangan dihapus.

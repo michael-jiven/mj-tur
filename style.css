@@ -1055,3 +1055,78 @@ textarea {
     grid-auto-flow: column;
     gap: 8px;
 }
+
+/* ===== Daftar tim di panel panitia ===== */
+
+.tim-item {
+    border: 1px solid aliceblue;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px 12px;
+    margin: 8px 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    align-items: center;
+}
+
+.tim-info b {
+    display: block;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.tim-info span {
+    font-size: 13px;
+    font-weight: normal;
+    overflow-wrap: anywhere;
+}
+
+.tim-status {
+    font-size: 22px;
+}
+
+.tim-aksi {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.btn-kecil {
+    border: 1px solid aliceblue;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    color: aliceblue;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.dlg-kotak label {
+    margin: 10px 0 4px;
+    font-size: 14px;
+}
+
+.dlg-kotak input {
+    margin-bottom: 4px;
+}
+
+/* ===== Kontak kapten ===== */
+
+.nomor-kapten {
+    color: aliceblue;
+    text-decoration: underline;
+}
+
+.br.interaktif .m > div[data-tim] {
+    cursor: pointer;
+}
+
+.dlg-kotak a.btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    margin: 6px 0 10px;
+}

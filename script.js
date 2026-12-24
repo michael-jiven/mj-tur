@@ -124,19 +124,8 @@ const JADWAL_VANGUARD = [
     }
 ];
 
-// Daftar tim yang sudah mendaftar (tampil di halaman list.html).
-// status: 'lunas' tampil ✅, 'booking' tampil ⏳
-// Contoh:
-// {
-//     nama: 'MJ ALPHA',
-//     noKapten1: '+6281234567890',
-//     noKapten2: '+6281298765432',
-//     status: 'lunas'
-// }
-const DAFTAR_TIM = [];
-
 // Nomor WhatsApp panitia (format internasional tanpa tanda +).
-const NOMOR_WA_PANITIA = '62881012522177';
+const NOMOR_WA_PANITIA = '6288286173799';
 
 const PESAN_WA_SOLO = [
     '*Untuk pembayaran, ketik QRIS*',
@@ -176,6 +165,19 @@ const PESAN_WA_TIM = [
     '5. Langsung masuk grup ketika sudah membayar (telat masuk grup adalah konsekuensi anda sendiri).'
 ].join('\n');
 
+
+// Pesan siap pakai untuk kapten yang mengirim hasil match ke panitia.
+const PESAN_WA_HASIL = [
+    '*HASIL MATCH VANGUARD*',
+    '',
+    'SEASON : ',
+    'BABAK : ',
+    'TIM 1 : ',
+    'TIM 2 : ',
+    'PEMENANG : ',
+    '',
+    'Screenshot hasil match saya lampirkan.'
+].join('\n');
 
 // ============================================================
 // 3. FUNGSI BANTU
@@ -222,7 +224,7 @@ function buatKartuPoster(alamatGambar, teksAlternatif, label) {
 // 4. ISI TIAP HALAMAN
 // ============================================================
 
-// beranda.html : poster turnamen yang sedang berjalan (efek neon)
+// index.html (beranda) : poster turnamen yang sedang berjalan (efek neon)
 function tampilkanPosterBeranda(season) {
     const posterAktif = POSTER_VANGUARD_SEJARAH[season];
     const wadahPoster = document.getElementById('poster-beranda');
@@ -295,26 +297,13 @@ function isiJadwal() {
     document.getElementById('daftar-jadwal').innerHTML = barisJadwal;
 }
 
-// list.html : daftar tim beserta status pembayaran
-function isiListTim() {
-    const barisTim = DAFTAR_TIM.map(function (tim, indeks) {
-        const nomorKapten = [tim.noKapten1, tim.noKapten2]
-            .filter(Boolean)
-            .map(amankanTeks)
-            .join(', ');
-        const teksNomor = nomorKapten ? ', ' + nomorKapten : '';
-        const emojiStatus = tim.status === 'lunas' ? '✅' : '⏳';
+// bagan.html : tombol kirim hasil match ke panitia lewat WhatsApp
+function isiTombolKirimHasil() {
+    const tombol = document.getElementById('tombol-kirim-hasil');
 
-        return `
-            <div class="tm">
-                <div class="tmi"><b>${indeks + 1}. ${amankanTeks(tim.nama)}</b>${teksNomor}</div>
-                <div class="st">${emojiStatus}</div>
-            </div>
-        `;
-    }).join('');
-
-    document.getElementById('daftar-tim').innerHTML =
-        barisTim || '<div class="empty">Belum ada tim terdaftar</div>';
+    if (tombol) {
+        tombol.href = buatLinkWhatsapp(PESAN_WA_HASIL);
+    }
 }
 
 // winner.html : kumpulan sertifikat pemenang tiap season VANGUARD
@@ -397,7 +386,7 @@ const ISI_HALAMAN = {
     beranda: isiPosterBeranda,
     daftar: isiTombolDaftar,
     jadwal: isiJadwal,
-    list: isiListTim,
+    bagan: isiTombolKirimHasil,
     sejarah: isiHalamanSejarah,
     winner: isiHalamanWinner
 };

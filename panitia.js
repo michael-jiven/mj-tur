@@ -119,6 +119,13 @@ function bukaDialog(opsi) {
             isi += '<input type="text" class="dlg-teks" autocomplete="off" placeholder="' + opsi.kolomTeks + '">';
         }
 
+        if (opsi.isian) {
+            opsi.isian.forEach(function (kolom) {
+                isi += '<label>' + kolom.label + '</label>';
+                isi += '<input type="text" class="dlg-isian" data-isian="' + kolom.id + '" autocomplete="off" value="' + amankanTeks(kolom.nilai || '') + '">';
+            });
+        }
+
         isi += '<div class="dlg-tombol">';
         isi += '<button type="button" class="btn" data-aksi="batal">Batal</button>';
         if (opsi.tombolYa) {
@@ -149,7 +156,17 @@ function bukaDialog(opsi) {
                 tutup(null);
             } else if (tombol.dataset.aksi === 'ya') {
                 const kolom = lapisan.querySelector('.dlg-teks');
-                tutup(kolom ? kolom.value : true);
+                const semuaIsian = lapisan.querySelectorAll('.dlg-isian');
+
+                if (semuaIsian.length > 0) {
+                    const hasilIsian = {};
+                    semuaIsian.forEach(function (isian) {
+                        hasilIsian[isian.dataset.isian] = isian.value;
+                    });
+                    tutup(hasilIsian);
+                } else {
+                    tutup(kolom ? kolom.value : true);
+                }
             } else if (tombol.dataset.nilai !== undefined) {
                 tutup(tombol.dataset.nilai);
             }
@@ -264,10 +281,50 @@ function tampilkanBagan() {
     tampilkanArsip();
 }
 
+function buatHtmlBarisTim(tim, nomorUrut) {
+    const nomorKapten = [tim.noKapten1, tim.noKapten2]
+        .filter(Boolean)
+        .map(amankanTeks)
+        .join(', ');
+    const lunas = tim.status === 'lunas';
+
+    return `
+        <div class="tim-item">
+            <div class="tim-info">
+                <b>${nomorUrut}. ${amankanTeks(tim.nama)}</b>
+                <span>${nomorKapten || 'Nomor kapten belum diisi'}</span>
+            </div>
+            <div class="tim-status">${lunas ? '✅' : '⏳'}</div>
+            <div class="tim-aksi">
+                <button type="button" class="btn-kecil" data-aksi-tim="status" data-id="${tim.id}">${lunas ? 'Jadikan booking' : 'Tandai lunas'}</button>
+                <button type="button" class="btn-kecil" data-aksi-tim="ubah" data-id="${tim.id}">Ubah</button>
+                <button type="button" class="btn-kecil" data-aksi-tim="hapus" data-id="${tim.id}">Hapus</button>
+            </div>
+        </div>
+    `;
+}
+
+function tampilkanDaftarTim() {
+    const daftar = kondisi.daftarTim || [];
+    const lunas = daftar.filter(function (tim) {
+        return tim.status === 'lunas';
+    }).length;
+
+    document.getElementById('ringkasan-daftar-tim').textContent =
+        daftar.length + ' tim terdaftar · ' + lunas + ' lunas ✅ · ' + (daftar.length - lunas) + ' booking ⏳';
+
+    document.getElementById('daftar-tim-panitia').innerHTML = daftar.length === 0
+        ? '<div class="empty">Belum ada tim terdaftar</div>'
+        : daftar.map(function (tim, indeks) {
+            return buatHtmlBarisTim(tim, indeks + 1);
+        }).join('');
+}
+
 function perbaruiSemuaTampilan() {
     isiFormulirPengaturan();
     isiPilihanJuara3();
     tampilkanBagan();
+    tampilkanDaftarTim();
 }
 
 
@@ -383,6 +440,105 @@ async function tanganiKlikBaris(baris) {
     }
 }
 
+function ambilIsianTim(tim) {
+    return [
+        { id: 'nama', label: 'Nama tim', nilai: tim ? tim.nama : '' },
+        { id: 'noKapten1', label: 'Nomor kapten 1', nilai: tim ? tim.noKapten1 : '' },
+        { id: 'noKapten2', label: 'Nomor kapten 2', nilai: tim ? tim.noKapten2 : '' }
+    ];
+}
+
+async function tambahTimBaru() {
+    const isian = await bukaDialog({
+        judul: 'Tambah tim',
+        pesan: 'Tim baru berstatus booking sampai ditandai lunas.',
+        isian: ambilIsianTim(null),
+        tombolYa: 'Tambah'
+    });
+
+    if (isian === null || isian === true) {
+        return;
+    }
+
+    await jalankanAksiDanTampilkan(
+        {
+            aksi: 'tambah-tim',
+            nama: isian.nama,
+            noKapten1: isian.noKapten1,
+            noKapten2: isian.noKapten2
+        },
+        'Tim ditambahkan.'
+    );
+}
+
+async function tanganiAksiTim(tombol) {
+    if (dialogSedangTerbuka) {
+        return;
+    }
+
+    const id = Number(tombol.dataset.id);
+    const tim = kondisi.daftarTim.find(function (data) {
+        return data.id === id;
+    });
+
+    if (!tim) {
+        return;
+    }
+
+    if (tombol.dataset.aksiTim === 'status') {
+        const statusBaru = tim.status === 'lunas' ? 'booking' : 'lunas';
+        await jalankanAksiDanTampilkan(
+            { aksi: 'atur-status-tim', id: id, status: statusBaru },
+            amankanTeks(tim.nama) + (statusBaru === 'lunas' ? ' ditandai lunas.' : ' dikembalikan ke booking.')
+        );
+        return;
+    }
+
+    if (tombol.dataset.aksiTim === 'ubah') {
+        const isian = await bukaDialog({
+            judul: 'Ubah tim',
+            isian: ambilIsianTim(tim),
+            tombolYa: 'Simpan'
+        });
+
+        if (isian !== null && isian !== true) {
+            await jalankanAksiDanTampilkan(
+                { aksi: 'ubah-tim', id: id, nama: isian.nama, noKapten1: isian.noKapten1, noKapten2: isian.noKapten2 },
+                'Data tim disimpan.'
+            );
+        }
+        return;
+    }
+
+    if (tombol.dataset.aksiTim === 'hapus') {
+        const setuju = await bukaDialog({
+            judul: 'Hapus tim?',
+            pesan: amankanTeks(tim.nama) + ' dihapus dari daftar pendaftar.',
+            tombolYa: 'Hapus'
+        });
+
+        if (setuju) {
+            await jalankanAksiDanTampilkan({ aksi: 'hapus-tim', id: id }, 'Tim dihapus.');
+        }
+    }
+}
+
+async function isiBaganDariDaftar() {
+    const jumlahLunas = kondisi.daftarTim.filter(function (tim) {
+        return tim.status === 'lunas';
+    }).length;
+
+    const setuju = await bukaDialog({
+        judul: 'Isi bagan dari tim lunas?',
+        pesan: jumlahLunas + ' tim lunas akan menjadi peserta bagan (jumlah tim dan nama tim diganti). Hanya bisa dilakukan sebelum ada hasil pertandingan.',
+        tombolYa: 'Isi bagan'
+    });
+
+    if (setuju) {
+        await jalankanAksiDanTampilkan({ aksi: 'isi-tim-dari-daftar' }, 'Bagan diisi dari tim lunas.');
+    }
+}
+
 async function simpanJumlahTim() {
     const jumlahTim = Number(document.getElementById('pilih-jumlah-tim').value);
     await jalankanAksiDanTampilkan({ aksi: 'atur-jumlah-tim', jumlahTim: jumlahTim }, 'Jumlah tim disimpan.');
@@ -481,6 +637,7 @@ async function muatUlangData() {
         kondisi = await panggilApi('/api/panitia/data');
         tampilkanBagan();
         isiPilihanJuara3();
+        tampilkanDaftarTim();
     } catch (galat) {
         if (galat.status === 401) {
             tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
@@ -559,6 +716,15 @@ function pasangPenanganKlik() {
         }
     });
 
+    document.getElementById('tombol-tambah-tim').addEventListener('click', tambahTimBaru);
+    document.getElementById('tombol-isi-dari-daftar').addEventListener('click', isiBaganDariDaftar);
+    document.getElementById('daftar-tim-panitia').addEventListener('click', function (peristiwa) {
+        const tombol = peristiwa.target.closest('button[data-aksi-tim]');
+
+        if (tombol) {
+            tanganiAksiTim(tombol);
+        }
+    });
     document.getElementById('tombol-simpan-jumlah').addEventListener('click', simpanJumlahTim);
     document.getElementById('tombol-simpan-nama').addEventListener('click', simpanNamaTim);
     document.getElementById('tombol-simpan-juara3').addEventListener('click', simpanJuara3);
