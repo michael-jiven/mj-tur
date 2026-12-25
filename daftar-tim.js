@@ -112,16 +112,6 @@ export function ambilNamaTimLunas(daftar) {
         });
 }
 
-export function hitungRingkasan(daftar) {
-    const lunas = ambilNamaTimLunas(daftar).length;
-
-    return {
-        total: daftar.length,
-        lunas: lunas,
-        booking: daftar.length - lunas
-    };
-}
-
 // Mengubah nomor kapten (08..., +62..., atau 62...) menjadi tautan chat WhatsApp.
 // Mengembalikan null jika nomor tidak masuk akal.
 export function buatTautanWhatsapp(nomor) {

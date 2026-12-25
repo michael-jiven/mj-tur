@@ -97,8 +97,3 @@ export async function catatBerhasil(database, kunciIp) {
         .bind(kunciIp)
         .run();
 }
-
-// Hanya dipakai pengujian.
-export function aturUlangPenandaTabelPembatas() {
-    tabelSudahDisiapkan = false;
-}

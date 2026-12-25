@@ -1,6 +1,6 @@
 // ============================================================
 // HALAMAN PANITIA (panitia.html)
-// Halaman ini hanya bisa dibuka setelah login lewat Cloudflare Access.
+// Halaman ini hanya bisa dibuka setelah login dengan kata sandi panitia.
 // Panitia mengatur jumlah dan nama tim, mengetuk pemenang tiap
 // pertandingan, mencatat juara 3, dan mereset untuk season berikutnya.
 // ============================================================
@@ -52,6 +52,14 @@ async function panggilApi(alamat, opsi) {
     return data;
 }
 
+function tanganiGalat(galat) {
+    if (galat.status === 401) {
+        tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
+    } else {
+        tampilkanPesan(galat.message, true);
+    }
+}
+
 async function kirimAksi(isiAksi) {
     try {
         kondisi = await panggilApi('/api/panitia/aksi', {
@@ -61,11 +69,7 @@ async function kirimAksi(isiAksi) {
         });
         return true;
     } catch (galat) {
-        if (galat.status === 401) {
-            tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
-        } else {
-            tampilkanPesan(galat.message, true);
-        }
+        tanganiGalat(galat);
         return false;
     }
 }
@@ -639,11 +643,7 @@ async function muatUlangData() {
         isiPilihanJuara3();
         tampilkanDaftarTim();
     } catch (galat) {
-        if (galat.status === 401) {
-            tampilkanFormLogin('Sesi login habis. Masuk lagi untuk melanjutkan.');
-        } else {
-            tampilkanPesan(galat.message, true);
-        }
+        tanganiGalat(galat);
     }
 }
 

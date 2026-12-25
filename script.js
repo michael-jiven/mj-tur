@@ -183,17 +183,6 @@ const PESAN_WA_HASIL = [
 // 3. FUNGSI BANTU
 // ============================================================
 
-function amankanTeks(teks) {
-    return String(teks).replace(/[&<>"]/g, function (karakter) {
-        return {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;'
-        }[karakter];
-    });
-}
-
 function buatLinkWhatsapp(pesan) {
     return 'https://wa.me/' + NOMOR_WA_PANITIA + '?text=' + encodeURIComponent(pesan);
 }

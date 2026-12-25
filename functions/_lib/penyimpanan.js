@@ -44,8 +44,3 @@ export async function simpanKondisi(database, kondisi) {
         .bind(KUNCI_KONDISI, JSON.stringify(kondisi))
         .run();
 }
-
-// Hanya dipakai pengujian: mengatur ulang penanda tabel.
-export function aturUlangPenandaTabel() {
-    tabelSudahDisiapkan = false;
-}

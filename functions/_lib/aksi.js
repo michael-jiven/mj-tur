@@ -13,6 +13,8 @@
 // ============================================================
 
 import {
+    JUMLAH_TIM_MAKSIMAL,
+    JUMLAH_TIM_MINIMAL,
     aturJumlahTim,
     aturJuara3,
     aturLawanPenantang,
@@ -54,8 +56,8 @@ export function normalisasiKondisi(kondisi) {
     });
 }
 
-function salinKondisi(kondisi) {
-    return JSON.parse(JSON.stringify(kondisi));
+function salin(nilai) {
+    return JSON.parse(JSON.stringify(nilai));
 }
 
 function wajibBilanganBulat(nilai, namaBidang) {
@@ -82,7 +84,7 @@ function ambilDataTim(permintaan) {
 }
 
 export function terapkanAksi(kondisiSekarang, permintaan, waktuSekarang) {
-    const kondisi = salinKondisi(normalisasiKondisi(kondisiSekarang));
+    const kondisi = salin(normalisasiKondisi(kondisiSekarang));
     const state = kondisi.state;
 
     switch (permintaan.aksi) {
@@ -153,8 +155,8 @@ export function terapkanAksi(kondisiSekarang, permintaan, waktuSekarang) {
         case 'isi-tim-dari-daftar': {
             const namaLunas = ambilNamaTimLunas(kondisi.daftarTim);
 
-            if (namaLunas.length < 7 || namaLunas.length > 32) {
-                throw new Error('Tim yang lunas ada ' + namaLunas.length + '. Bagan butuh 7 sampai 32 tim.');
+            if (namaLunas.length < JUMLAH_TIM_MINIMAL || namaLunas.length > JUMLAH_TIM_MAKSIMAL) {
+                throw new Error('Tim yang lunas ada ' + namaLunas.length + '. Bagan butuh ' + JUMLAH_TIM_MINIMAL + ' sampai ' + JUMLAH_TIM_MAKSIMAL + ' tim.');
             }
 
             kondisi.state = aturNamaTim(aturJumlahTim(state, namaLunas.length), namaLunas);
@@ -170,13 +172,13 @@ export function terapkanAksi(kondisiSekarang, permintaan, waktuSekarang) {
                 throw new Error('Ketik ' + KATA_KONFIRMASI_RESET + ' untuk melakukan reset.');
             }
             kondisi.cadangan = {
-                state: salinKondisi({ x: state }).x,
-                arsip: salinKondisi({ x: kondisi.arsip }).x,
-                daftarTim: salinKondisi({ x: kondisi.daftarTim }).x
+                state: salin(state),
+                arsip: salin(kondisi.arsip),
+                daftarTim: salin(kondisi.daftarTim)
             };
             if (adaDataSeason(state) || kondisi.daftarTim.length > 0) {
                 const arsipBaru = buatArsip(state, waktuSekarang);
-                arsipBaru.daftarTim = salinKondisi({ x: kondisi.daftarTim }).x;
+                arsipBaru.daftarTim = salin(kondisi.daftarTim);
                 kondisi.arsip.push(arsipBaru);
                 kondisi.arsip = kondisi.arsip.slice(-JUMLAH_ARSIP_MAKSIMAL);
             }
