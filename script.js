@@ -114,13 +114,48 @@ const JADWAL_VANGUARD = [
     },
     {
         nama: 'VANGUARD Season 9',
-        tanggal: 'Sabtu, 27 Feb 2027',
+        tanggal: 'Sabtu, 6 Mar 2027',
         jam: '20.00'
     },
     {
         nama: 'VANGUARD Season 10',
-        tanggal: 'Sabtu, 27 Feb 2027',
+        tanggal: 'Sabtu, 20 Mar 2027',
         jam: '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 11',
+        tanggal: 'Sabtu, 27 Maret 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 12',
+        tanggal: 'Sabtu, 3 April 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 13',
+        tanggal: 'Sabtu, 10 April 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 14',
+        tanggal: 'Sabtu, 17 April 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 15',
+        tanggal: 'Sabtu, 24 April 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 16',
+        tanggal: 'Sabtu, 1 Mei 2027',
+        jam : '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 17',
+        tanggal: 'Sabtu, 8 Mei 2027',
+        jam : '20.00'
     }
 ];
 
