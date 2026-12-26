@@ -81,7 +81,7 @@ const JUMLAH_SEASON_WINNER_MINIMAL = 17;
 const JADWAL_VANGUARD = [
     {
         nama: 'VANGUARD Season 1',
-        tanggal: 'Sabtu, 2 Jan 2026',
+        tanggal: 'Sabtu, 2 Jan 2027',
         jam: '20.00'
     },
     {
@@ -167,7 +167,7 @@ const JADWAL_VANGUARD = [
 ];
 
 // Nomor WhatsApp panitia (format internasional tanpa tanda +).
-const NOMOR_WA_PANITIA = '6288286173799';
+const NOMOR_WA_PANITIA = '62881012522177';
 
 const PESAN_WA_SOLO = [
     '*Untuk pembayaran, ketik QRIS*',
