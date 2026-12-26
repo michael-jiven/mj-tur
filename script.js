@@ -22,7 +22,14 @@ const POSTER_VANGUARD_SEJARAH = {
     7: 'img/vanguard/s7.jpg',
     8: 'img/vanguard/s8.jpg',
     9: 'img/vanguard/s9.jpg',
-    10: 'img/vanguard/s10.jpg'
+    10: 'img/vanguard/s10.jpg',
+    11 : 'img/vanguard/s11.jpg',
+    12 : 'img/vanguard/s12.jpg',
+    13 : 'img/vanguard/s13.jpg',
+    14 : 'img/vanguard/s14.jpg',
+    15 : 'img/vanguard/s15.jpg',
+    16 : 'img/vanguard/s16.jpg',
+    17 : 'img/vanguard/s17.jpg',
 };
 
 // Poster arsip MJ TUR lama (Season 1 sampai 15).
@@ -40,7 +47,7 @@ const POSTER_ARSIP_SEJARAH = {
     11: 'img/arsip/s11.jpg',
     13: 'img/arsip/s13.jpg',
     14: 'img/arsip/s14.jpg',
-    15: 'img/arsip/s15.jpg'
+    15: 'img/arsip/s15.jpg',
 };
 
 
@@ -64,7 +71,7 @@ const SERTIFIKAT_VANGUARD_WINNER = {
 };
 
 // Jumlah season yang selalu ditampilkan (kosong jika belum ada sertifikat).
-const JUMLAH_SEASON_WINNER_MINIMAL = 10;
+const JUMLAH_SEASON_WINNER_MINIMAL = 17;
 
 // ============================================================
 // 2. DATA JADWAL, TIM, DAN PENDAFTARAN
@@ -359,6 +366,7 @@ function isiHalamanWinner() {
 
 
 // sejarah.html : arsip poster lama dan poster VANGUARD
+// 15 ganti menjadi sesuai 15 + turnamen vanguard yang sudah dilaksanakan
 function isiHalamanSejarah() {
     let kartuArsip = '';
     for (let season = 1; season <= 15; season++) {
@@ -377,7 +385,7 @@ function isiHalamanSejarah() {
     }
 
     let kartuVanguard = '';
-    for (let season = 1; season <= 10; season++) {
+    for (let season = 1; season <= 17; season++) {
         const poster = POSTER_VANGUARD_SEJARAH[season];
 
         if (poster) {
