@@ -74,47 +74,47 @@ const JUMLAH_SEASON_WINNER_MINIMAL = 10;
 const JADWAL_VANGUARD = [
     {
         nama: 'VANGUARD Season 1',
-        tanggal: 'Sabtu, 26 Des 2026',
+        tanggal: 'Sabtu, 2 Jan 2026',
         jam: '20.00'
     },
     {
         nama: 'VANGUARD Season 2',
-        tanggal: 'Sabtu, 2 Jan 2027',
-        jam: '20.00'
-    },
-    {
-        nama: 'VANGUARD Season 3',
         tanggal: 'Sabtu, 9 Jan 2027',
         jam: '20.00'
     },
     {
-        nama: 'VANGUARD Season 4',
+        nama: 'VANGUARD Season 3',
         tanggal: 'Sabtu, 16 Jan 2027',
         jam: '20.00'
     },
     {
-        nama: 'VANGUARD Season 5',
+        nama: 'VANGUARD Season 4',
         tanggal: 'Sabtu, 23 Jan 2027',
         jam: '20.00'
     },
     {
-        nama: 'VANGUARD Season 6',
+        nama: 'VANGUARD Season 5',
         tanggal: 'Sabtu, 30 Jan 2027',
         jam: '20.00'
     },
     {
-        nama: 'VANGUARD Season 7',
-        tanggal: 'Sabtu, 6 Feb 2027',
-        jam: '20.00'
-    },
-    {
-        nama: 'VANGUARD Season 8',
+        nama: 'VANGUARD Season 6',
         tanggal: 'Sabtu, 13 Feb 2027',
         jam: '20.00'
     },
     {
-        nama: 'VANGUARD Season 9',
+        nama: 'VANGUARD Season 7',
         tanggal: 'Sabtu, 20 Feb 2027',
+        jam: '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 8',
+        tanggal: 'Sabtu, 27 Feb 2027',
+        jam: '20.00'
+    },
+    {
+        nama: 'VANGUARD Season 9',
+        tanggal: 'Sabtu, 27 Feb 2027',
         jam: '20.00'
     },
     {
